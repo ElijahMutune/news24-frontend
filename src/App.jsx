@@ -306,8 +306,13 @@ function HomePage() {
     refresh()
 
     const stream = new EventSource('/api/live/stream')
-
     stream.addEventListener('news_update', refresh)
+    stream.addEventListener('stream_status', event => {
+      if (event.data === 'connected') refresh()
+    })
+    stream.onerror = () => {
+      // EventSource retries automatically; the server also rebinds its PostgreSQL listener.
+    }
 
     return () => stream.close()
   }, [refresh])
